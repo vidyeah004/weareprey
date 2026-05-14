@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PREY — for the ones who are ready to stop being hunted</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1714;
+    --ink-soft: #4a4540;
+    --ink-muted: #8a847d;
+    --paper: #f5f0e8;
+    --paper-dark: #ede8dc;
+    --accent: #c8401a;
+    --accent-soft: #e8d5cc;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.9;
+    font-size: 18px;
+    overflow-x: hidden;
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+  }
+
+  .page {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 0 60px;
+    position: relative;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: -32px;
+    right: -32px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--ink-muted), transparent);
+    opacity: 0.3;
+  }
+
+  .eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeup 1s ease forwards 0.2s;
+  }
+
+  .title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(72px, 15vw, 120px);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -3px;
+    color: var(--ink);
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeup 1s ease forwards 0.4s;
+  }
+
+  .title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    font-size: 16px;
+    color: var(--ink-soft);
+    max-width: 420px;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeup 1s ease forwards 0.6s;
+    border-left: 2px solid var(--accent);
+    padding-left: 20px;
+  }
+
+  /* SECTIONS */
+  .section {
+    padding: 80px 0;
+    border-bottom: 1px solid rgba(26,23,20,0.08);
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 32px;
+    font-weight: 400;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+    margin-bottom: 28px;
+    color: var(--ink);
+  }
+
+  h2 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  p {
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+    font-size: 17px;
+  }
+
+  p:last-child { margin-bottom: 0; }
+
+  .pull-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 4vw, 28px);
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--ink);
+    border-left: 3px solid var(--accent);
+    padding: 8px 0 8px 28px;
+    margin: 40px 0;
+  }
+
+  /* THE PREYS LIST */
+  .preys {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 32px 0;
+  }
+
+  .prey-item {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(26,23,20,0.06);
+  }
+
+  .prey-age {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--accent);
+    opacity: 0.3;
+    min-width: 60px;
+    line-height: 1;
+  }
+
+  .prey-desc {
+    font-size: 16px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* WHAT PREY IS NOT */
+  .not-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 32px 0;
+  }
+
+  .not-item {
+    background: var(--paper-dark);
+    padding: 16px 20px;
+    font-size: 14px;
+    color: var(--ink-muted);
+    position: relative;
+    padding-left: 32px;
+  }
+
+  .not-item::before {
+    content: '×';
+    position: absolute;
+    left: 14px;
+    color: var(--accent);
+    font-size: 16px;
+    font-weight: 400;
+  }
+
+  .yes-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0 32px;
+  }
+
+  .yes-item {
+    background: var(--paper-dark);
+    padding: 16px 20px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    position: relative;
+    padding-left: 32px;
+  }
+
+  .yes-item::before {
+    content: '→';
+    position: absolute;
+    left: 14px;
+    color: var(--accent);
+    font-size: 14px;
+  }
+
+  /* CLOSING */
+  .closing {
+    padding: 100px 0;
+    text-align: center;
+  }
+
+  .closing-preamble {
+    max-width: 440px;
+    margin: 0 auto 80px;
+  }
+
+  .closing-preamble p {
+    font-size: 16px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .enough-block {
+    margin: 0 0 80px;
+  }
+
+  .enough-pre {
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(16px, 3vw, 22px);
+    font-weight: 300;
+    color: var(--ink-soft);
+    line-height: 1.8;
+    margin-bottom: 8px;
+  }
+
+  .enough-word {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(80px, 22vw, 180px);
+    font-weight: 700;
+    line-height: 0.85;
+    letter-spacing: -4px;
+    color: var(--accent);
+    margin-top: 16px;
+    animation: enough-in 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+  }
+
+  @keyframes enough-in {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .email-block {
+    display: inline-block;
+    border: 1px solid var(--ink);
+    padding: 16px 36px;
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: all 0.2s ease;
+    margin-bottom: 60px;
+  }
+
+  .email-block:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .footer-line {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    opacity: 0.5;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeup {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* DIVIDER */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 40px 0;
+    opacity: 0.3;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--ink);
+  }
+
+  .divider span {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  @media (max-width: 560px) {
+    .not-list, .yes-list { grid-template-columns: 1fr; }
+    .page { padding: 0 20px; }
+    .title { letter-spacing: -2px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<div class="page">
+
+  <section class="hero">
+    <div class="eyebrow">A manifesto</div>
+    <h1 class="title">PR<em>E</em>Y</h1>
+    <p class="hero-sub">For everyone who lost themselves and is ready to find out who they actually are.</p>
+  </section>
+
+  <section class="section">
+    <div class="section-label">I</div>
+    <h2>I was okay being <em>me</em> before.</h2>
+    <p>I don't know exactly when that changed. But I know how it started.</p>
+    <p>I was 16. I downloaded Instagram without my parents knowing. And quietly, without anyone telling me, I entered a world that had one rule —</p>
+    <div class="pull-quote">You are not enough.</div>
+    <p>Nobody said it out loud. Nobody had to. The platform just showed me — endlessly, relentlessly — a 28 year old woman's highlight reel. Her skin, her life, her friends, her effortless everything. And let my 16 year old brain do the math.</p>
+    <p>The math was always the same. I was less.</p>
+  </section>
+
+  <section class="section">
+    <div class="section-label">II</div>
+    <h2>So I started <em>undoing</em> myself.</h2>
+    <p>I drifted from my real friends — the ones I laughed with endlessly, talked to about nothing and everything — and started looking for aesthetic ones. Instagram ones. The kind that looked right in photos.</p>
+    <p>Then Covid hit. Then college came. And I walked in already defeated — convinced I wasn't enough before anyone even had a chance to know me.</p>
+    <div class="pull-quote">Everyone around me felt exactly the same. All of us performing. None of us connecting.</div>
+    <p>Watching each other's stories thinking everyone else had figured it out. A whole generation. Alone together in the same room.</p>
+  </section>
+
+  <section class="section">
+    <div class="section-label">III</div>
+    <h2>Nobody talks about what Instagram <em>actually</em> does.</h2>
+    <p>Not the obvious things — the beauty standards, the filters, the fake lives. Everyone knows that.</p>
+    <p>I mean the subtle things.</p>
+    <p>The way you stop liking content you genuinely love because of some invisible line of prejudice in your mind. The way you curate your personality before you've even discovered it. The way you can't finish a paragraph anymore because your brain has been trained to need something new every eight seconds.</p>
+    <p>The way you stalk someone at 2am — his profile, his friends, his new pictures — falling into an infinite loop of things you were never supposed to see, checking if he's moved on, checking if there's someone new, unable to stop even when it is destroying you.</p>
+    <p>The way you spend 1.5 hours a day watching strangers live their lives while yours quietly passes.</p>
+    <div class="pull-quote">You know something is wrong. But there's this warmth. And the warmth is exploiting your vulnerability. And you let it. Because what else is there?</div>
+    <p>That's not weakness. That's a trap engineered by the smartest people in the world with billions of dollars and your psychology as their raw material.</p>
+    <p>And it doesn't stop at how you see yourself. It changes who you're capable of loving. When you can see thousands of seemingly perfect people at any moment, your brain starts treating real relationships like just one option among infinite options. So you stay half-committed. You keep one foot out. You let go of the person who would have walked through fire for you — because somewhere in the back of your mind, the algorithm promised someone better was one scroll away.</p>
+    <p>That person doesn't exist. It was a highlight reel. It was always a highlight reel.</p>
+    <p>You were never the problem.</p>
+    <p><strong>You were the prey.</strong></p>
+  </section>
+
+  <section class="section">
+    <div class="section-label">IV</div>
+    <h2>This is for <em>all of you.</em></h2>
+    <div class="preys">
+      <div class="prey-item">
+        <span class="prey-age">17</span>
+        <p class="prey-desc">The one who joined because of FOMO. Because everyone already had it and you didn't want to be the last.</p>
+      </div>
+      <div class="prey-item">
+        <span class="prey-age">18</span>
+        <p class="prey-desc">The one who tried to match the aesthetics of profiles she saw — reshaping herself to fit an image that was never hers to begin with.</p>
+      </div>
+      <div class="prey-item">
+        <span class="prey-age">19</span>
+        <p class="prey-desc">The one who started choosing her real life friends based on how their Instagram looked. Who confused curation for connection.</p>
+      </div>
+      <div class="prey-item">
+        <span class="prey-age">20</span>
+        <p class="prey-desc">The one who broke up with her boyfriend and fell into that infinite loop — stalking him, his friends, checking if he'd moved on, checking if there was someone new, unable to stop even when it was destroying her.</p>
+      </div>
+      <div class="prey-item">
+        <span class="prey-age">21</span>
+        <p class="prey-desc">The one who lost interest in likes and aesthetics but couldn't stop scrolling — always wondering when her life would look like the people who post stories every single day.</p>
+      </div>
+    </div>
+    <p>And the person who — slowly, quietly — started figuring it out. Started walking back to themselves. Started wondering who they'd be without the Instagram voices in their head.</p>
+    <p>Prey is for that person.</p>
+  </section>
+
+  <section class="section">
+    <div class="section-label">V</div>
+    <h2>Prey is not another <em>social media</em> platform.</h2>
+    <p>It is the opposite of one.</p>
+
+    <div class="not-list">
+      <div class="not-item">No algorithm</div>
+      <div class="not-item">No infinite scroll</div>
+      <div class="not-item">No curated aesthetic</div>
+      <div class="not-item">No performing</div>
+      <div class="not-item">No metrics on your self worth</div>
+      <div class="not-item">No highlight reels</div>
+      <div class="not-item">No instant dopamine</div>
+      <div class="not-item">No fake community</div>
+    </div>
+
+    <div class="divider"><span>instead</span></div>
+
+    <div class="yes-list">
+      <div class="yes-item">Physics at midnight</div>
+      <div class="yes-item">Astronomy for no reason</div>
+      <div class="yes-item">Probability and wonder</div>
+      <div class="yes-item">Aviation, psychology, ideas</div>
+      <div class="yes-item">Questions with no answers</div>
+      <div class="yes-item">Thoughts that make you think</div>
+      <div class="yes-item">Real curiosity</div>
+      <div class="yes-item">Real people</div>
+    </div>
+
+    <p>The kind of conversations you had as a kid — when you asked why the sky was blue not to sound smart, but because you genuinely needed to know.</p>
+    <p>That curiosity didn't die. It got buried. Under filters and followers and the constant noise of other people's carefully constructed lives.</p>
+    <div class="pull-quote">Prey is where you come to dig it back up.</div>
+  </section>
+
+  <section class="closing">
+    <div class="closing-preamble">
+      <p>If you know something is wrong. If you remember who you were before. If you want to find out who you'll be without all the noise —</p>
+      <p>You're not a user. You're not an audience. You're not a metric.</p>
+      <p>You were always just a person. Come be one here.</p>
+    </div>
+
+    <div class="enough-block">
+      <div class="enough-pre">We are not fighting social media.<br>We are building the place you go<br>when the scroll stops feeling like</div>
+      <div class="enough-word">ENOUGH.</div>
+    </div>
+
+    <a class="email-block" href="mailto:prey@yourdomain.com">prey@yourdomain.com</a>
+    <br>
+    <div class="footer-line">Prey — for the ones who are ready to stop being hunted.</div>
+  </section>
+
+</div>
+
+<script>
+  const sections = document.querySelectorAll('.section');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  sections.forEach(s => observer.observe(s));
+
+  const enoughWord = document.querySelector('.enough-word');
+  const enoughObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        enoughWord.style.animationPlayState = 'running';
+        enoughWord.style.opacity = '1';
+      }
+    });
+  }, { threshold: 0.3 });
+  if (enoughWord) {
+    enoughWord.style.animationPlayState = 'paused';
+    enoughObserver.observe(enoughWord);
+  }
+</script>
+
+</body>
+</html>
